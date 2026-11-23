@@ -1,0 +1,56 @@
+# ==========================================================================
+# Los valores de este ambiente. Copia este archivo a terraform.tfvars y
+# completalo: terraform.tfvars NO se sube al repositorio (tiene secretos).
+# ==========================================================================
+
+proyecto = "apparko"
+entorno  = "dev"
+region   = "us-east-1"
+
+# ---------------------------------------------------------------------------
+# El dominio. En blanco: se usan las direcciones de CloudFront y no se toca
+# Route 53 (todo funciona igual, solo que con un nombre mas feo).
+# ---------------------------------------------------------------------------
+# dominio           = "tudominio.cl"
+# crear_zona        = true
+# subdominio_consola  = "consola"
+# subdominio_estatico = "docs"
+# subdominio_origen   = "origin"
+
+# ---------------------------------------------------------------------------
+# La consola. small_3_0 = 2 GB de RAM, 60 GB de disco, 3 TB de transferencia,
+# USD 12 al mes. Con micro_3_0 (1 GB, USD 7) alcanza para probar.
+# ---------------------------------------------------------------------------
+tamano_instancia     = "small_3_0"
+zona_disponibilidad  = "us-east-1a"
+
+# La llave publica SSH para entrar a la instancia. Dejala en blanco y entras
+# por la terminal de la consola de Lightsail.
+# llave_ssh_publica = "ssh-ed25519 AAAA... tu@equipo"
+
+# Desde donde se puede entrar por SSH. Cambialo por la IP de tu equipo:
+#   https://www.cual-es-mi-ip.org  ->  200.30.40.50/32
+cidr_ssh = "0.0.0.0/0"
+
+# ---------------------------------------------------------------------------
+# La base. micro_2_0 = MySQL 8.4 con 1 GB de RAM y 40 GB de disco, USD 15 al
+# mes. En false, la consola corre con SQLite (solo para probar la imagen).
+# ---------------------------------------------------------------------------
+crear_base  = true
+tamano_base = "micro_2_0"
+nombre_base = "apparko"
+usuario_base = "apparko"
+
+# La clave del usuario maestro. En blanco, la genera Terraform (sale en
+# `terraform output base_clave`).
+# clave_base = ""
+
+# ---------------------------------------------------------------------------
+# El borde. El WAF se pone delante de las dos distribuciones: las reglas
+# administradas de AWS y un techo de peticiones por IP.
+# ---------------------------------------------------------------------------
+waf_peticiones_por_minuto = 1200
+
+# Las IP que pueden entrar a la consola: las de las municipalidades. En
+# blanco, entra cualquiera (con las reglas administradas igual).
+# waf_ips_permitidas = ["200.30.40.50/32", "190.10.20.0/24"]

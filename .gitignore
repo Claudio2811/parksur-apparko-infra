@@ -1,0 +1,10 @@
+# Lo que no se sube al repositorio: el estado, los secretos y los respaldos.
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate
+terraform.tfstate.*
+terraform.tfvars
+*.tfplan
+crash.log
+respaldos/
+__pycache__/
