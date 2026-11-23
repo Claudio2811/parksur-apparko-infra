@@ -185,5 +185,10 @@ echo "==> la consola responde en http://${AWS_IP}/up"
 echo "==> sincronizando el catalogo de roles"
 $SSHD "cd ${APPARKO_DIR} && docker compose -f docker-compose.prod.yml exec -T app php artisan apparko:roles:sincronizar"
 
+# Los parametros del motor de mantenimiento, con su vigencia. En produccion
+# no se siembran los datos de prueba, asi que se cargan aqui.
+echo "==> cargando los parametros del motor de mantenimiento"
+$SSHD "cd ${APPARKO_DIR} && docker compose -f docker-compose.prod.yml exec -T app php artisan apparko:mantencion:parametros"
+
 echo "==> para ver los logs:"
 echo "   ${SSHD} 'cd ${APPARKO_DIR} && docker compose -f docker-compose.prod.yml logs -f app'"
