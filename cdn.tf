@@ -49,6 +49,67 @@ resource "aws_cloudfront_function" "index" {
 }
 
 # --------------------------------------------------------------------------
+# La app del conductor (Flutter web) tiene su propia politica
+# --------------------------------------------------------------------------
+#
+# La app es WebAssembly (CanvasKit) y habla con la API, que vive en otra
+# distribucion: son dos origenes distintos. Con la politica general del
+# sitio, el navegador bloquea las dos cosas y la app no arranca.
+#
+# Lo que cambia respecto de la general:
+#   - 'wasm-unsafe-eval' en los scripts: el navegador compila el modulo.
+#   - la API (la distribucion de la consola) en connect-src: de donde salen
+#     el token y las llamadas.
+#   - las fuentes de Google, que el motor trae si no estan en la app.
+#
+# El resto de los sitios (la consola estatica y los documentos) siguen con
+# la politica general, que es la de la consola: scripts con nonce.
+
+resource "aws_cloudfront_response_headers_policy" "driver" {
+  name    = "${local.nombre}-cabeceras-driver"
+  comment = "Apparko · la app del conductor en web (Flutter + WebAssembly)"
+
+  security_headers_config {
+    strict_transport_security {
+      access_control_max_age_sec = 31536000
+      include_subdomains         = true
+      override                   = true
+    }
+
+    content_type_options {
+      override = true
+    }
+
+    frame_options {
+      frame_option = "SAMEORIGIN"
+      override     = true
+    }
+
+    referrer_policy {
+      referrer_policy = "strict-origin-when-cross-origin"
+      override        = true
+    }
+
+    content_security_policy {
+      content_security_policy = join("; ", [
+        "default-src 'self'",
+        "base-uri 'self'",
+        "object-src 'none'",
+        "frame-ancestors 'self'",
+        "form-action 'self'",
+        "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: blob:",
+        "connect-src 'self' https://${aws_cloudfront_distribution.consola.domain_name} https://www.gstatic.com https://fonts.gstatic.com",
+        "worker-src 'self' blob:",
+      ])
+      override = true
+    }
+  }
+}
+
+# --------------------------------------------------------------------------
 # La distribucion de la version estatica
 # --------------------------------------------------------------------------
 
@@ -95,6 +156,27 @@ resource "aws_cloudfront_distribution" "estatico" {
     }
   }
 
+  # La app del conductor: su propio camino, su propia politica. El CanvasKit
+  # es WebAssembly y la API esta en otra distribucion, asi que la politica
+  # general del sitio no le sirve.
+  ordered_cache_behavior {
+    path_pattern           = "/driver/*"
+    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
+    cached_methods         = ["GET", "HEAD"]
+    target_origin_id       = "s3-estatico"
+    viewer_protocol_policy = "redirect-to-https"
+    compress               = true
+
+    cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.driver.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.index.arn
+    }
+  }
+
   viewer_certificate {
     cloudfront_default_certificate = !local.hay_dominio
     acm_certificate_arn            = local.hay_dominio ? aws_acm_certificate.apparko[0].arn : null
@@ -138,7 +220,7 @@ resource "aws_cloudfront_response_headers_policy" "estatico" {
 
     frame_options {
       frame_option = "SAMEORIGIN"
-      override      = true
+      override     = true
     }
 
     referrer_policy {

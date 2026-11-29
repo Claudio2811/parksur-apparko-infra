@@ -132,6 +132,24 @@ data "aws_iam_policy_document" "respaldo" {
     ]
     resources = ["${aws_cloudwatch_log_group.consola.arn}:*"]
   }
+
+  # El correo (NEW-1): la instancia manda los avisos por Amazon SES con su
+  # propia llave. El permiso es lo unico que hace falta del lado del IAM:
+  # las credenciales son las mismas de esta cuenta.
+  #
+  # El recurso es la identidad de correo: solo puede mandar como
+  # no-responder@parksur.cl, no como cualquiera.
+  statement {
+    sid    = "MandarElCorreo"
+    effect = "Allow"
+    actions = [
+      "ses:SendEmail",
+    ]
+    resources = [
+      "arn:aws:ses:us-east-2:229251310507:identity/parksur.cl",
+      "arn:aws:ses:us-east-2:229251310507:configuration-set/*",
+    ]
+  }
 }
 
 resource "aws_iam_user_policy" "respaldo" {

@@ -87,10 +87,38 @@ if [ "${ESCRIBIR_ENV:-1}" = "1" ]; then
     RESPALDO_ID="${AWS_ACCESS_KEY_ID:-$(si_terraform respaldo_access_key)}"
     RESPALDO_SECRET="${AWS_SECRET_ACCESS_KEY:-$(si_terraform respaldo_secret_key)}"
 
+    # El correo: por defecto queda en el log (no sale nada). Cuando haya un
+    # proveedor, se exportan estas variables y se vuelve a desplegar: asi la
+    # clave del correo nunca queda escrita en el repo.
+    #
+    #   MAIL_MAILER=smtp APPARKO_CORREO_PROVEEDOR=smtp \
+    #   MAIL_HOST=email-smtp.us-east-2.amazonaws.com MAIL_PORT=587 \
+    #   MAIL_USERNAME=... MAIL_PASSWORD=... bash aws/scripts/desplegar.sh
+    #
+    # El proveedor de correo tambien se puede leer de la sesion de AWS: con
+    # MAIL_MAILER=sesv2 (o ses) el correo sale por la API de SES con las
+    # credenciales de la instancia y no hace falta usuario ni clave SMTP.
+    MAIL_MAILER_EFECTIVO="${MAIL_MAILER:-log}"
+    CORREO_PROVEEDOR_EFECTIVO="${APPARKO_CORREO_PROVEEDOR:-log}"
+    MAIL_REMITENTE_EFECTIVO="${MAIL_FROM_ADDRESS:-no-responder@parksur.cl}"
+
+    # Las lineas del correo que solo existen si hay algo que configurar.
+    LINEAS_CORREO=""
+    agregar_correo() {
+        if [ -n "${2:-}" ]; then
+            LINEAS_CORREO="${LINEAS_CORREO}${1}=${2}"$'\n'
+        fi
+    }
+    agregar_correo MAIL_SCHEME "${MAIL_SCHEME:-}"
+    agregar_correo MAIL_HOST "${MAIL_HOST:-}"
+    agregar_correo MAIL_PORT "${MAIL_PORT:-}"
+    agregar_correo MAIL_USERNAME "${MAIL_USERNAME:-}"
+    agregar_correo MAIL_PASSWORD "${MAIL_PASSWORD:-}"
+
     # El contenido se arma aqui, con las variables ya resueltas, y viaja por
     # el pipe: asi ningun caracter raro de la clave se rompe por el camino.
     CONTENIDO_ENV="$(cat <<FIN_DEL_ENV
-APP_NAME=Apparko
+APP_NAME=ParksurPlus
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=${URL_EFECTIVA}
@@ -111,9 +139,10 @@ SESSION_SECURE_COOKIE=true
 SESSION_SAME_SITE=lax
 CACHE_STORE=database
 QUEUE_CONNECTION=database
-MAIL_MAILER=log
-MAIL_FROM_ADDRESS=no-responder@parksur.cl
-TRUSTED_PROXIES=*
+MAIL_MAILER=${MAIL_MAILER_EFECTIVO}
+MAIL_FROM_ADDRESS=${MAIL_REMITENTE_EFECTIVO}
+APPARKO_CORREO_PROVEEDOR=${CORREO_PROVEEDOR_EFECTIVO}
+${LINEAS_CORREO}TRUSTED_PROXIES=*
 AWS_ACCESS_KEY_ID=${RESPALDO_ID}
 AWS_SECRET_ACCESS_KEY=${RESPALDO_SECRET}
 AWS_DEFAULT_REGION=${AWS_REGION:-us-east-2}
