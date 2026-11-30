@@ -210,6 +210,17 @@ def main() -> int:
     else:
         c.mira("el token llega al origen (Authorization)", False, "no hay token para probar")
 
+    # El token que se pidio para estas pruebas se revoca al terminar: si se
+    # queda vivo, la consola ve un conductor mas con la app abierta y la base
+    # se llena de tokens que nadie usa.
+    if token:
+        pedirJson(
+            f"{base}/api/v1/auth/logout",
+            metodo="POST",
+            datos={},
+            cabeceras={"Authorization": f"Bearer {token}"},
+        )
+
     # 8. El borde.
     if "x-cache" in {k.lower() for k in cabeceras}:
         c.mira("la respuesta pasa por CloudFront", True, str(cabeceras.get("x-cache", "")))
