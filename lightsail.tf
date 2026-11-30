@@ -17,9 +17,9 @@
 resource "aws_lightsail_key_pair" "despliegue" {
   count = var.llave_ssh_publica != "" ? 1 : 0
 
-  name              = "${local.nombre}-despliegue"
-  public_key        = var.llave_ssh_publica
-  tags              = { Nombre = "${local.nombre}-despliegue" }
+  name       = "${local.nombre}-despliegue"
+  public_key = var.llave_ssh_publica
+  tags       = { Nombre = "${local.nombre}-despliegue" }
 }
 
 # --------------------------------------------------------------------------
@@ -88,22 +88,44 @@ resource "aws_lightsail_static_ip_attachment" "consola" {
 # El firewall de la instancia: solo lo que tiene que entrar
 # --------------------------------------------------------------------------
 
+locals {
+  # Las IP por las que CloudFront le habla a la instancia.
+  #
+  # Lightsail no entiende de prefix lists gestionados de AWS: el firewall
+  # pide las IP de una por una. La lista de CloudFront cambia, asi que vive
+  # en un archivo aparte (cloudfront-ips.json) que refresca
+  # scripts/actualizar-ip-cloudfront.py.
+  #
+  # Sin esto, el puerto 80 queda abierto al mundo y el WAF no protege nada:
+  # se esquiva con una linea, poniendo la IP de la instancia en la barra.
+  ip_cloudfront = jsondecode(file("${path.module}/cloudfront-ips.json")).ipv4
+}
+
 resource "aws_lightsail_instance_public_ports" "consola" {
   instance_name = aws_lightsail_instance.consola.name
 
-  # HTTP y HTTPS: es por donde llega CloudFront.
+  lifecycle {
+    # Una lista vacia cerraria el puerto 80 y dejaria la consola sin
+    # convertir: mejor que el plan falle a que se caiga la pagina.
+    precondition {
+      condition     = length(local.ip_cloudfront) > 0
+      error_message = "La lista de IP de CloudFront esta vacia: corre scripts/actualizar-ip-cloudfront.py antes de aplicar."
+    }
+  }
+
+  # HTTP y HTTPS: es por donde llega CloudFront, y solo CloudFront.
   port_info {
     protocol  = "tcp"
     from_port = 80
     to_port   = 80
-    cidrs     = ["0.0.0.0/0"]
+    cidrs     = local.ip_cloudfront
   }
 
   port_info {
     protocol  = "tcp"
     from_port = 443
     to_port   = 443
-    cidrs     = ["0.0.0.0/0"]
+    cidrs     = local.ip_cloudfront
   }
 
   # SSH: solo desde donde se administra.
@@ -136,9 +158,9 @@ resource "aws_lightsail_database" "consola" {
   count = var.crear_base ? 1 : 0
 
   relational_database_name = "${local.nombre}-db"
-  availability_zone       = var.zona_disponibilidad
-  blueprint_id            = "mysql_8_4"
-  bundle_id               = var.tamano_base
+  availability_zone        = var.zona_disponibilidad
+  blueprint_id             = "mysql_8_4"
+  bundle_id                = var.tamano_base
 
   master_database_name = var.nombre_base
   master_username      = var.usuario_base
