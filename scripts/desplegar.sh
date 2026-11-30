@@ -102,6 +102,33 @@ if [ "${ESCRIBIR_ENV:-1}" = "1" ]; then
     CORREO_PROVEEDOR_EFECTIVO="${APPARKO_CORREO_PROVEEDOR:-log}"
     MAIL_REMITENTE_EFECTIVO="${MAIL_FROM_ADDRESS:-no-responder@parksur.cl}"
 
+    # ------------------------------------------------------------------------
+    # La clave de la API.
+    #
+    # Sin ella, la API rechaza el ingreso por clave: no entra con una clave
+    # que ya conoce todo el mundo. Y no puede cambiar sola, porque un
+    # despliegue que la rote deja sin entrada a las apps ya instaladas.
+    #
+    #   1. si viene en el ambiente, manda esa;
+    #   2. si no, se conserva la que ya esta en la instancia;
+    #   3. si tampoco hay ninguna, se genera una al azar y se muestra.
+    # ------------------------------------------------------------------------
+    CLAVE_API_EFECTIVA="${APPARKO_API_CLAVE_DEV:-}"
+    CLAVE_API_LEGADA_EFECTIVA="${APPARKO_API_CLAVE_DEV_LEGADO:-}"
+    CLAVE_API_LEGADA_HASTA_EFECTIVA="${APPARKO_API_CLAVE_DEV_LEGADO_HASTA:-}"
+
+    if [ -z "$CLAVE_API_EFECTIVA" ]; then
+        CLAVE_API_PREVIA="$($SSHD "grep -E '^APPARKO_API_CLAVE_DEV=' ${APPARKO_DIR}/.env 2>/dev/null | head -1 | cut -d= -f2-" 2>/dev/null || true)"
+        CLAVE_API_EFECTIVA="$(printf '%s' "$CLAVE_API_PREVIA" | tr -d '\r\n')"
+    fi
+
+    if [ -z "$CLAVE_API_EFECTIVA" ]; then
+        CLAVE_API_EFECTIVA="$(openssl rand -hex 32 2>/dev/null || (head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'))"
+        echo "!! No habia clave de API en la instancia: se genero una nueva."
+        echo "!! Copiala en las apps antes de que ellen a usarla:"
+        echo "!!   $CLAVE_API_EFECTIVA"
+    fi
+
     # Las lineas del correo que solo existen si hay algo que configurar.
     LINEAS_CORREO=""
     agregar_correo() {
@@ -142,6 +169,9 @@ QUEUE_CONNECTION=database
 MAIL_MAILER=${MAIL_MAILER_EFECTIVO}
 MAIL_FROM_ADDRESS=${MAIL_REMITENTE_EFECTIVO}
 APPARKO_CORREO_PROVEEDOR=${CORREO_PROVEEDOR_EFECTIVO}
+APPARKO_API_CLAVE_DEV=${CLAVE_API_EFECTIVA}
+APPARKO_API_CLAVE_DEV_LEGADO=${CLAVE_API_LEGADA_EFECTIVA}
+APPARKO_API_CLAVE_DEV_LEGADO_HASTA=${CLAVE_API_LEGADA_HASTA_EFECTIVA}
 ${LINEAS_CORREO}TRUSTED_PROXIES=*
 AWS_ACCESS_KEY_ID=${RESPALDO_ID}
 AWS_SECRET_ACCESS_KEY=${RESPALDO_SECRET}

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import urllib.error
 import urllib.parse
@@ -160,13 +161,28 @@ def main() -> int:
     # 7. La API. El token va en la cabecera Authorization: si el borde la
     # saca, las apps no entran nunca. Esto no lo delata la consola (ella
     # usa sesion), asi que se comprueba aparte.
+    #
+    # La clave de la API no vive en el codigo: sale del ambiente
+    # (APPARKO_API_CLAVE_DEV). En produccion no hay valor por defecto, asi
+    # que sin esa variable esta comprobacion no se puede hacer.
+    clave_api = os.environ.get("APPARKO_API_CLAVE_DEV", "")
     token = ""
 
+    if not clave_api:
+        c.mira(
+            "la API entra y devuelve token",
+            False,
+            "falta APPARKO_API_CLAVE_DEV en el ambiente",
+        )
+
     for tipo, cuenta in (("conductor", "C-001"), ("comercio", "CO-VIT-12"), ("fiscalizador", "F-001")):
+        if not clave_api:
+            break
+
         codigo, cuerpo, _ = pedirJson(
             f"{base}/api/v1/auth/login",
             metodo="POST",
-            datos={"tipo": tipo, "cuenta": cuenta, "clave": "apparko"},
+            datos={"tipo": tipo, "cuenta": cuenta, "clave": clave_api},
         )
 
         try:
@@ -177,7 +193,8 @@ def main() -> int:
         if token:
             break
 
-    c.mira("la API entra y devuelve token", bool(token), f"codigo {codigo}")
+    if clave_api:
+        c.mira("la API entra y devuelve token", bool(token), f"codigo {codigo}")
 
     if token:
         codigo, cuerpo, _ = pedirJson(
