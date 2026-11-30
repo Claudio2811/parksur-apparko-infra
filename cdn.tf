@@ -560,6 +560,56 @@ resource "aws_wafv2_web_acl" "apparko" {
     }
   }
 
+  # --------------------------------------------------------------------------
+  # El ingreso de la API, con su propio techo
+  # --------------------------------------------------------------------------
+  #
+  # El techo general es de todo el sitio: el relleno de credenciales contra
+  # el login es lo que mas dano hace, asi que esa ruta lleva un techo mucho
+  # mas bajo. Las apps vienen de redes moviles, asi que no se puede poner una
+  # lista de IP permitidas: el corte es por peticiones, no por direccion.
+  rule {
+    name     = "ingreso-de-la-api"
+    priority = 6
+
+    action {
+      block {}
+    }
+
+    statement {
+      and_statement {
+        statement {
+          byte_match_statement {
+            search_string = "/api/v1/auth/"
+            field_to_match {
+              uri_path {}
+            }
+            positional_constraint {
+              starts_with {}
+            }
+            text_transformations {
+              priority = 0
+              type     = "LOWERCASE"
+            }
+          }
+        }
+
+        statement {
+          rate_based_statement {
+            limit              = var.waf_ingreso_api_por_minuto
+            aggregate_key_type = "IP"
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "${local.nombre}-ingreso"
+      sampled_requests_enabled   = true
+    }
+  }
+
   visibility_config {
     cloudwatch_metrics_enabled = true
     metric_name                = "${local.nombre}-waf"

@@ -135,6 +135,12 @@ variable "waf_peticiones_por_minuto" {
   default     = 1200
 }
 
+variable "waf_ingreso_api_por_minuto" {
+  description = "El techo de peticiones por IP contra el ingreso de la API (el login de las apps). Es mucho mas bajo que el general: las apps vienen de redes moviles, asi que el corte es por peticiones, no por direccion."
+  type        = number
+  default     = 30
+}
+
 # ---------------------------------------------------------------------------
 # El origen de CloudFront. CloudFront no acepta una IP como origen: necesita
 # un nombre que resuelva el DNS. Con dominio propio se usa origin.tudominio.cl.
