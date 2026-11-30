@@ -124,8 +124,12 @@ def main() -> int:
     c.mira("el css llega", "console.css" in cuerpo)
 
     # 3. El motor y los datos se sirven.
+    #
+    # La marca se mira con el nombre global que exporta el motor
+    # (APPARKO_CONSOLA) y no con el nombre del producto: el producto se
+    # renombro y el chequeo se dejo de dar.
     codigo_motor, motor, _ = pedir(f"{base}/js/console.js")
-    c.mira("el motor llega", codigo_motor == 200 and "Apparko" in motor, f"codigo {codigo_motor}")
+    c.mira("el motor llega", codigo_motor == 200 and "APPARKO_CONSOLA" in motor, f"codigo {codigo_motor}")
 
     # 4. Sin sesion no se entra: /consola tiene que mandar al login.
     codigo, _, cabeceras = pedirSinRedireccion(f"{base}/consola")
