@@ -48,30 +48,25 @@ ARCHIVO="apparko_${FECHA}.sql.gz"
 echo "==> respaldo de la base · ${FECHA}"
 
 # 1. El volcado, dentro del contenedor.
+#
+# El volcado lo hace la consola (php artisan apparko:respaldo): el
+# `mysqldump` del contenedor es el de MariaDB y la base de Lightsail
+# (MySQL 8.4) pide TLS con un certificado que ese cliente no tiene.
 ssh "${SSH_OPTS[@]}" "${SSH_USER}@${AWS_IP}" \
-    "cd ${APPARKO_DIR} && docker compose -f docker-compose.prod.yml exec -T app sh -c \
-     'mysqldump -h \"\$DB_HOST\" -P \"\$DB_PORT\" -u \"\$DB_USERNAME\" -p\"\$DB_PASSWORD\" \"\$DB_DATABASE\" --single-transaction --quick --routines --triggers | gzip' \
-     > /tmp/${ARCHIVO}"
+    "cd ${APPARKO_DIR} && docker compose -f docker-compose.prod.yml exec -T app \
+     php artisan apparko:respaldo --archivo=${ARCHIVO} --destino=/var/www/html/storage/app/respaldo"
 
-# 2. Bajarlo.
-mkdir -p "$RAIZ/aws/respaldos"
-ssh "${SSH_OPTS[@]}" "${SSH_USER}@${AWS_IP}" "cat /tmp/${ARCHIVO}" > "$RAIZ/aws/respaldos/${ARCHIVO}"
+# 2. Subirlo al bucket, cifrado. El archivo no se queda en el equipo: el
+#    volcado de la base son RUT, correos, telefonos y saldos, y esta carpeta
+#    se sincroniza con OneDrive.
+ssh "${SSH_OPTS[@]}" "${SSH_USER}@${AWS_IP}" \
+    "docker compose -f docker-compose.prod.yml exec -T app cat /var/www/html/storage/app/respaldo/${ARCHIVO}" \
+    | aws s3 cp - "s3://${BUCKET}/mysql/${ARCHIVO}" \
+        --only-show-errors \
+        --storage-class STANDARD_IA
 
-# 3. Subirlo al bucket, cifrado.
-aws s3 cp "$RAIZ/aws/respaldos/${ARCHIVO}" "s3://${BUCKET}/mysql/${ARCHIVO}" \
-    --only-show-errors \
-    --storage-class STANDARD_IA
-
-# 4. Quitarlo de la instancia.
-ssh "${SSH_OPTS[@]}" "${SSH_USER}@${AWS_IP}" "rm -f /tmp/${ARCHIVO}"
-
-# 5. Lo viejo se borra (el bucket tambien tiene su regla de retencion).
-corte="$(date -d "-${RETENER_DIAS} days" +%Y-%m-%d 2>/dev/null || date -v-${RETENER_DIAS}d +%Y-%m-%d)"
-for viejo in "$RAIZ"/aws/respaldos/apparko_*.sql.gz; do
-    [ -e "$viejo" ] || continue
-    if [[ "$(basename "$viejo")" < "apparko_${corte}" ]]; then
-        rm -f "$viejo"
-    fi
-done
+# 3. Quitarlo de la instancia.
+ssh "${SSH_OPTS[@]}" "${SSH_USER}@${AWS_IP}" \
+    "rm -f /var/www/html/storage/app/respaldo/${ARCHIVO} /tmp/${ARCHIVO}"
 
 echo "==> respaldo en s3://${BUCKET}/mysql/${ARCHIVO}"

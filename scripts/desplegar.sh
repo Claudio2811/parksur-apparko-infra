@@ -125,8 +125,8 @@ if [ "${ESCRIBIR_ENV:-1}" = "1" ]; then
     if [ -z "$CLAVE_API_EFECTIVA" ]; then
         CLAVE_API_EFECTIVA="$(openssl rand -hex 32 2>/dev/null || (head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'))"
         echo "!! No habia clave de API en la instancia: se genero una nueva."
-        echo "!! Copiala en las apps antes de que ellen a usarla:"
-        echo "!!   $CLAVE_API_EFECTIVA"
+        echo "!! El valor no se muestra: queda en ${APPARKO_DIR}/.env"
+        echo "!! Copiala a las apps antes de que ellen a usarla."
     fi
 
     # Las lineas del correo que solo existen si hay algo que configurar.
