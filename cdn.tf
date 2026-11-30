@@ -521,10 +521,59 @@ resource "aws_wafv2_web_acl" "apparko" {
       }
 
       statement {
-        not_statement {
+        and_statement {
+          # La lista acota SOLO la consola de administracion. Las apps
+          # (/api/v1) y la app web del conductor (/driver) vienen de redes
+          # moviles: si el corte por direccion las alcanzara, los Conductores
+          # se quedan sin poder entrar desde el celular. Por eso esas dos
+          # rutas quedan fuera del corte.
           statement {
-            ip_set_reference_statement {
-              arn = aws_wafv2_ip_set.permitidas[0].arn
+            not_statement {
+              statement {
+                or_statement {
+                  statement {
+                    byte_match_statement {
+                      search_string = "/api/"
+                      field_to_match {
+                        uri_path {}
+                      }
+                      positional_constraint = {
+                        starts_with = ""
+                      }
+                      text_transformation {
+                        priority = 0
+                        type     = "LOWERCASE"
+                      }
+                    }
+                  }
+                  statement {
+                    byte_match_statement {
+                      search_string = "/driver/"
+                      field_to_match {
+                        uri_path {}
+                      }
+                      positional_constraint = {
+                        starts_with = ""
+                      }
+                      text_transformation {
+                        priority = 0
+                        type     = "LOWERCASE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          # Y el corte es para el que no esta en la lista.
+          statement {
+            not_statement {
+              statement {
+                ip_set_reference_statement {
+                  arn = aws_wafv2_ip_set.permitidas[0].arn
+                }
+              }
             }
           }
         }

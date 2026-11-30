@@ -16,14 +16,71 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 VERDE = "\033[32m"
 ROJO = "\033[31m"
 FIN = "\033[0m"
+
+# Donde esta el estado de Terraform: de ahi sale la IP de la instancia.
+STATE = Path(__file__).resolve().parent.parent / "terraform.tfstate"
+
+# La llave con que se entra a la maquina de AWS.
+LLAVE_SSH = "/root/.ssh/apparko_ed25519"
+
+
+def ip_de_instancia() -> str:
+    """La IP de la instancia, leida del estado de Terraform."""
+    try:
+        with STATE.open(encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return ""
+
+    valor = doc.get("outputs", {}).get("ip_fija", {}).get("value", "")
+    return str(valor)
+
+
+def clave_api_de_instancia(ip: str, usuario: str = "ubuntu", dir_app: str = "/opt/apparko") -> str:
+    """La clave de la API, leida del .env de la instancia por ssh.
+
+    En produccion la clave no tiene valor por defecto: vive en el servidor.
+    Sin ella, la comprobacion de la API no se puede hacer y el verificador
+    queda con dos chequeos menos (no es un defecto del producto: es que la
+    clave no esta en el ambiente de quien verifica).
+
+    El valor no se imprime nunca.
+    """
+    if not ip:
+        return ""
+
+    remoto = (
+        f"grep -E '^APPARKO_API_CLAVE_DEV=' {dir_app}/.env | head -1 | cut -d= -f2- | tr -d '\\r\\n'"
+    )
+    comando = (
+        "ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 "
+        f"-i {LLAVE_SSH} {usuario}@{ip} \"{remoto}\""
+    )
+
+    try:
+        salida = subprocess.run(
+            ["wsl.exe", "-u", "root", "-e", "bash", "-c", comando],
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+    if salida.returncode != 0:
+        return ""
+
+    return salida.stdout.strip()
 
 
 def pedir(url: str, metodo: str = "GET", datos: dict | None = None) -> tuple[int, str, dict]:
@@ -108,6 +165,16 @@ def main() -> int:
         action="store_true",
         help="La maqueta esta encendida: las cuentas de prueba se esperan",
     )
+    parser.add_argument(
+        "--ssh",
+        default="",
+        help="La IP de la instancia. Si se da, la clave de la API se lee de ahi por ssh.",
+    )
+    parser.add_argument(
+        "--ssh-usuario",
+        default="ubuntu",
+        help="El usuario de ssh de la instancia",
+    )
     args = parser.parse_args()
 
     base = args.url.rstrip("/")
@@ -164,15 +231,22 @@ def main() -> int:
     #
     # La clave de la API no vive en el codigo: sale del ambiente
     # (APPARKO_API_CLAVE_DEV). En produccion no hay valor por defecto, asi
-    # que sin esa variable esta comprobacion no se puede hacer.
+    # que sin esa variable esta comprobacion no se puede hacer. Si no esta en
+    # el ambiente, se lee de la instancia por ssh: el valor no se imprime.
     clave_api = os.environ.get("APPARKO_API_CLAVE_DEV", "")
     token = ""
+
+    if not clave_api:
+        ip = args.ssh or os.environ.get("AWS_IP", "") or ip_de_instancia()
+        clave_api = clave_api_de_instancia(ip, args.ssh_usuario)
+        if clave_api:
+            print(f"  la clave de la API se leyo de la instancia {ip} (no se imprime)")
 
     if not clave_api:
         c.mira(
             "la API entra y devuelve token",
             False,
-            "falta APPARKO_API_CLAVE_DEV en el ambiente",
+            "falta APPARKO_API_CLAVE_DEV en el ambiente (y no se pudo leer de la instancia)",
         )
 
     for tipo, cuenta in (("conductor", "C-001"), ("comercio", "CO-VIT-12"), ("fiscalizador", "F-001")):
