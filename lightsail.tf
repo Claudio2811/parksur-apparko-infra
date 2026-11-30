@@ -113,18 +113,13 @@ resource "aws_lightsail_instance_public_ports" "consola" {
     }
   }
 
-  # HTTP y HTTPS: es por donde llega CloudFront, y solo CloudFront.
+  # HTTP: es por donde llega CloudFront, y solo CloudFront. CloudFront habla
+  # con el origen en http (el TLS lo termina el borde), asi que el 443 de la
+  # instancia no lo usa nadie y se deja cerrado.
   port_info {
     protocol  = "tcp"
     from_port = 80
     to_port   = 80
-    cidrs     = local.ip_cloudfront
-  }
-
-  port_info {
-    protocol  = "tcp"
-    from_port = 443
-    to_port   = 443
     cidrs     = local.ip_cloudfront
   }
 
