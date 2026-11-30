@@ -8,7 +8,7 @@ output "url_consola" {
 }
 
 output "url_estatica" {
-  description = "La version estatica de la consola y los documentos."
+  description = "La app del conductor en web. La copia estatica de la consola se retiro."
   value       = local.hay_dominio ? "https://${local.dominio_estatico}" : "https://${aws_cloudfront_distribution.estatico.domain_name}"
 }
 
@@ -18,7 +18,7 @@ output "dominio_cloudfront_consola" {
 }
 
 output "dominio_cloudfront_estatico" {
-  description = "La direccion que da CloudFront para la version estatica."
+  description = "La direccion que da CloudFront para la app del conductor en web."
   value       = aws_cloudfront_distribution.estatico.domain_name
 }
 
@@ -67,7 +67,7 @@ output "base_clave" {
 # --------------------------------------------------------------------------
 
 output "bucket_estatico" {
-  description = "Aqui se sube la version estatica (php artisan apparko:estatico)."
+  description = "Aqui se sube la app del conductor en web (la copia estatica de la consola se retiro)."
   value       = aws_s3_bucket.estatico.bucket
 }
 
@@ -124,7 +124,6 @@ output "siguiente_paso" {
   description = "Lo que hay que hacer despues de aplicar."
   value       = <<-EOT
     1. Copia la consola a la instancia:  bash aws/scripts/desplegar.sh
-    2. Sube la version estatica:         bash aws/scripts/subir-estatico.sh
-    3. Comprueba la salud:               curl -I ${local.hay_dominio ? "https://${local.dominio_consola}/up" : "https://${aws_cloudfront_distribution.consola.domain_name}/up"}
+    2. Comprueba la salud:               curl -I ${local.hay_dominio ? "https://${local.dominio_consola}/up" : "https://${aws_cloudfront_distribution.consola.domain_name}/up"}
   EOT
 }

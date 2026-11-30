@@ -3,7 +3,10 @@
 #
 # Dos distribuciones:
 #   - consola: la aplicacion (la instancia de Lightsail).
-#   - estatico: la version estatica y los documentos (el bucket de S3).
+#   - estatico: la app del conductor en web (el bucket de S3).
+#
+# La copia estatica de la consola se retiro: la consola se sirve con su
+# backend desde la primera distribucion, y la segunda queda para la app real.
 #
 # El WAF va delante de las dos: reglas administradas contra las amenazas de
 # siempre y un techo de peticiones por IP, que es lo que frena el relleno
@@ -14,23 +17,23 @@
 # ==========================================================================
 
 # --------------------------------------------------------------------------
-# El origen de la version estatica
+# El origen de la app del conductor en web
 # --------------------------------------------------------------------------
 
 resource "aws_cloudfront_origin_access_control" "estatico" {
   name                              = "${local.nombre}-estatico"
-  description                       = "Apparko · la version estatica sale solo por CloudFront"
+  description                       = "Apparko · la app del conductor en web sale solo por CloudFront"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
   signing_protocol                  = "sigv4"
 }
 
-# Las rutas con carpeta (/login/) no resuelven su index.html solas en la API
+# Las rutas con carpeta (/driver/) no resuelven su index.html solas en la API
 # de S3: esta funcioncita las arregla sin abrir el bucket al mundo.
 resource "aws_cloudfront_function" "index" {
   name    = "${local.nombre}-index"
   runtime = "cloudfront-js-2.0"
-  comment = "Apparko · /login/ sirve /login/index.html"
+  comment = "Apparko · /driver/ sirve /driver/index.html"
   publish = true
   code    = <<-EOT
     function handler(event) {
@@ -116,7 +119,7 @@ resource "aws_cloudfront_response_headers_policy" "driver" {
 resource "aws_cloudfront_distribution" "estatico" {
   enabled             = true
   is_ipv6_enabled     = true
-  comment             = "Apparko · la version estatica de la consola y los documentos"
+  comment             = "Apparko · la app del conductor en web"
   default_root_object = "index.html"
   http_version        = "http2and3"
   price_class         = "PriceClass_100"
@@ -195,17 +198,17 @@ resource "aws_cloudfront_distribution" "estatico" {
 }
 
 # --------------------------------------------------------------------------
-# Las cabeceras de seguridad del sitio estatico
+# Las cabeceras de seguridad de la app del conductor en web
 # --------------------------------------------------------------------------
 #
 # La consola (Laravel) pone las suyas, con un nonce en la politica de
-# contenido. El sitio estatico sale de S3: sin esto, el navegador no
+# contenido. Lo que sale de S3 no pone ninguna: sin esto, el navegador no
 # tendria ni HSTS ni CSP, y la pagina se podria meter en un marco de otra
 # pagina o bajar por HTTP.
 
 resource "aws_cloudfront_response_headers_policy" "estatico" {
   name    = "${local.nombre}-cabeceras-estatico"
-  comment = "Apparko · HSTS y las cabeceras de seguridad del sitio estatico"
+  comment = "Apparko · HSTS y las cabeceras de seguridad de la app en web"
 
   security_headers_config {
     strict_transport_security {

@@ -20,8 +20,8 @@
 #                                                      │
 #   CloudFront + WAF v2 ───────────────────────────────┤
 #     │                                                │
-#     ├── docs.tudominio.cl ──▶ S3 (version estatica,  │
-#     │                          documentos, DTE)      │
+#     ├── docs.tudominio.cl ──▶ S3 (la app del conductor  │
+#     │                          en web)                 │
 #     │                                                │
 #     └── consola.tudominio.cl ──▶ origin.tudominio.cl │
 #                                     │                │
@@ -109,7 +109,6 @@
 #   outputs.tf         Las direcciones y las credenciales que salen
 #
 #   scripts/desplegar.sh        Sube el codigo a la instancia y lo levanta
-#   scripts/subir-estatico.sh   Sube la version estatica a S3
 #   scripts/respaldar.sh        Vuelca la base y la sube al bucket
 #   scripts/verificar.py        Comprueba que la consola responde como debe
 #
@@ -134,8 +133,10 @@
 #
 #   1. terraform apply                    (la infraestructura)
 #   2. bash scripts/desplegar.sh          (el codigo, en la instancia)
-#   3. bash scripts/subir-estatico.sh     (la version estatica, en S3)
-#   4. python scripts/verificar.py URL    (que todo responde)
+#   3. python scripts/verificar.py URL    (que todo responde)
+#
+# La copia estatica de la consola se retiro: no hay nada que subir a S3. La
+# consola se sirve con su backend, desde la distribucion de la consola.
 #
 # El despliegue de la aplicacion es azul/verde: se levanta la version nueva,
 # se comprueba que responde /up, y si no, se vuelve a la imagen anterior en
@@ -255,16 +256,16 @@
 #   HTTP (301) al HTTPS:
 #
 #     consola:  https://d2nz0zd8k4ega4.cloudfront.net
-#     estatica: https://ddu95off1hkg6.cloudfront.net
+#     estatica: https://ddu95off1hkg6.cloudfront.net   (la app del conductor)
 #
 #   Que es "HTTPS seguro" aqui:
 #
 #     - HSTS (Strict-Transport-Security: max-age=31536000; includeSubDomains):
 #       el navegador se queda en HTTPS por un ano. Lo pone el servidor (la
-#       consola) y CloudFront (el sitio estatico).
+#       consola) y CloudFront (la app del conductor).
 #     - Content-Security-Policy: la consola va con un nonce (los scripts en
-#       linea los pone el servidor y solo valen los de esa pagina); el sitio
-#       estatico va con 'unsafe-inline' porque sus scripts son de la maqueta.
+#       linea los pone el servidor y solo valen los de esa pagina); la app del
+#       conductor va con 'unsafe-inline' porque son scripts de la maqueta.
 #     - X-Content-Type-Options, X-Frame-Options, Referrer-Policy y
 #       Permissions-Policy.
 #     - Las cookies de sesion son "secure" y "httponly".
