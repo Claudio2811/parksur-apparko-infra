@@ -103,9 +103,10 @@ resource "aws_cloudfront_response_headers_policy" "driver" {
         "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
-        # Los tiles del mapa: los carga la app del conductor en la web.
-        "img-src 'self' data: blob: https://tile.openstreetmap.org",
-        "connect-src 'self' https://${aws_cloudfront_distribution.consola.domain_name} https://www.gstatic.com https://fonts.gstatic.com https://tile.openstreetmap.org",
+        # Los tiles del mapa: los carga la app del conductor en la web. El
+        # mapa es de Mapbox, asi que de ahi salen los tiles.
+        "img-src 'self' data: blob: https://api.mapbox.com https://tile.openstreetmap.org",
+        "connect-src 'self' https://${aws_cloudfront_distribution.consola.domain_name} https://www.gstatic.com https://fonts.gstatic.com https://api.mapbox.com https://tile.openstreetmap.org",
         "worker-src 'self' blob:",
       ])
       override = true
@@ -242,12 +243,15 @@ resource "aws_cloudfront_response_headers_policy" "estatico" {
         "object-src 'none'",
         "frame-ancestors 'self'",
         "form-action 'self'",
-        "script-src 'self' 'unsafe-inline'",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        # El mapa de la consola es de Mapbox: la libreria (GL JS), sus hojas
+        # de estilo y el worker que dibuja los tiles vectoriales.
+        "script-src 'self' 'unsafe-inline' https://api.mapbox.com",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.mapbox.com",
         "font-src 'self' https://fonts.gstatic.com data:",
-        "img-src 'self' data: blob: https://maps.google.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com",
+        "img-src 'self' data: blob: https://maps.google.com https://maps.gstatic.com https://*.googleapis.com https://*.gstatic.com https://api.mapbox.com",
         "frame-src https://maps.google.com https://*.google.com",
-        "connect-src 'self'",
+        "worker-src 'self' blob:",
+        "connect-src 'self' https://api.mapbox.com https://events.mapbox.com",
       ])
       override = true
     }
