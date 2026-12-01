@@ -103,8 +103,9 @@ resource "aws_cloudfront_response_headers_policy" "driver" {
         "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com data:",
-        "img-src 'self' data: blob:",
-        "connect-src 'self' https://${aws_cloudfront_distribution.consola.domain_name} https://www.gstatic.com https://fonts.gstatic.com",
+        # Los tiles del mapa: los carga la app del conductor en la web.
+        "img-src 'self' data: blob: https://tile.openstreetmap.org",
+        "connect-src 'self' https://${aws_cloudfront_distribution.consola.domain_name} https://www.gstatic.com https://fonts.gstatic.com https://tile.openstreetmap.org",
         "worker-src 'self' blob:",
       ])
       override = true
