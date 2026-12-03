@@ -34,7 +34,10 @@ APPARKO_DIR="${APPARKO_DIR:-/opt/apparko}"
 PUERTO_SALUD="${PUERTO_SALUD:-80}"
 
 si_terraform() {
-    if [ -z "${AWS_IP:-}" ] && command -v terraform >/dev/null 2>&1 && [ -d "$RAIZ/aws/.terraform" ]; then
+    # Los datos de la infraestructura salen del estado de Terraform. No
+    # dependen de la IP: con AWS_IP puesto (una instancia que no es la del
+    # estado) tambien los necesita, asi que no se condiciona a eso.
+    if command -v terraform >/dev/null 2>&1 && [ -d "$RAIZ/aws/.terraform" ]; then
         (cd "$RAIZ/aws" && terraform output -raw "$1" 2>/dev/null) || true
     fi
 }
@@ -116,6 +119,9 @@ if [ "${ESCRIBIR_ENV:-1}" = "1" ]; then
     CLAVE_API_EFECTIVA="${APPARKO_API_CLAVE_DEV:-}"
     CLAVE_API_LEGADA_EFECTIVA="${APPARKO_API_CLAVE_DEV_LEGADO:-}"
     CLAVE_API_LEGADA_HASTA_EFECTIVA="${APPARKO_API_CLAVE_DEV_LEGADO_HASTA:-}"
+
+    # Las pasarelas de prueba: apagadas salvo que se pidan.
+    PAGOS_SANDBOX_EFECTIVA="${APPARKO_PAGOS_SANDBOX:-0}"
 
     if [ -z "$CLAVE_API_EFECTIVA" ]; then
         CLAVE_API_PREVIA="$($SSHD "grep -E '^APPARKO_API_CLAVE_DEV=' ${APPARKO_DIR}/.env 2>/dev/null | head -1 | cut -d= -f2-" 2>/dev/null || true)"
@@ -204,6 +210,10 @@ APPARKO_CORREO_PROVEEDOR=${CORREO_PROVEEDOR_EFECTIVO}
 APPARKO_API_CLAVE_DEV=${CLAVE_API_EFECTIVA}
 APPARKO_API_CLAVE_DEV_LEGADO=${CLAVE_API_LEGADA_EFECTIVA}
 APPARKO_API_CLAVE_DEV_LEGADO_HASTA=${CLAVE_API_LEGADA_HASTA_EFECTIVA}
+# Las pasarelas de prueba. Apagadas por defecto: una pasarela que confirma
+# sola es imprimir plata. En el ambiente de demostracion se prenden (1) para
+# que el pago web de la demo quede confirmado en la base.
+APPARKO_PAGOS_SANDBOX=${PAGOS_SANDBOX_EFECTIVA}
 APPARKO_DEVOLUCIONES_RESTRICCION_DIAS=${APPARKO_DEVOLUCIONES_RESTRICCION_DIAS:-60}
 ${LINEAS_CORREO}TRUSTED_PROXIES=${PROXIES_CLOUDFRONT}
 AWS_ACCESS_KEY_ID=${RESPALDO_ID}

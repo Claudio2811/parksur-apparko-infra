@@ -182,6 +182,30 @@ resource "aws_cloudfront_distribution" "estatico" {
     }
   }
 
+  # El demo navegable: el hub (/demo/) con las tres apps compiladas a web
+  # (conductor, pago web y fiscalizador). Van las tres bajo la misma
+  # carpeta y la misma distribucion a proposito: el estado de la demo se
+  # comparte por localStorage, que es por origen, y asi el pago hecho en
+  # una pestana se ve en la del fiscalizador. Mismas cabeceras que la app
+  # del conductor: es el mismo motor de Flutter.
+  ordered_cache_behavior {
+    path_pattern           = "/demo*"
+    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
+    cached_methods         = ["GET", "HEAD"]
+    target_origin_id       = "s3-estatico"
+    viewer_protocol_policy = "redirect-to-https"
+    compress               = true
+
+    cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.driver.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.index.arn
+    }
+  }
+
   viewer_certificate {
     cloudfront_default_certificate = !local.hay_dominio
     acm_certificate_arn            = local.hay_dominio ? aws_acm_certificate.apparko[0].arn : null
@@ -542,9 +566,7 @@ resource "aws_wafv2_web_acl" "apparko" {
                       field_to_match {
                         uri_path {}
                       }
-                      positional_constraint = {
-                        starts_with = ""
-                      }
+                      positional_constraint = "STARTS_WITH"
                       text_transformation {
                         priority = 0
                         type     = "LOWERCASE"
@@ -557,9 +579,20 @@ resource "aws_wafv2_web_acl" "apparko" {
                       field_to_match {
                         uri_path {}
                       }
-                      positional_constraint = {
-                        starts_with = ""
+                      positional_constraint = "STARTS_WITH"
+                      text_transformation {
+                        priority = 0
+                        type     = "LOWERCASE"
                       }
+                    }
+                  }
+                  statement {
+                    byte_match_statement {
+                      search_string = "/demo"
+                      field_to_match {
+                        uri_path {}
+                      }
+                      positional_constraint = "STARTS_WITH"
                       text_transformation {
                         priority = 0
                         type     = "LOWERCASE"
@@ -630,28 +663,26 @@ resource "aws_wafv2_web_acl" "apparko" {
       block {}
     }
 
+    # El conteo no se puede combinar con un AND: el rate_based_statement
+    # solo existe a nivel de regla. Lo que lo acota a la ruta del ingreso
+    # es el scope_down_statement, que es el mismo and pero dentro del
+    # conteo: solo se cuentan las peticiones contra /api/v1/auth/.
     statement {
-      and_statement {
-        statement {
+      rate_based_statement {
+        limit              = var.waf_ingreso_api_por_minuto
+        aggregate_key_type = "IP"
+
+        scope_down_statement {
           byte_match_statement {
             search_string = "/api/v1/auth/"
             field_to_match {
               uri_path {}
             }
-            positional_constraint {
-              starts_with {}
-            }
-            text_transformations {
+            positional_constraint = "STARTS_WITH"
+            text_transformation {
               priority = 0
               type     = "LOWERCASE"
             }
-          }
-        }
-
-        statement {
-          rate_based_statement {
-            limit              = var.waf_ingreso_api_por_minuto
-            aggregate_key_type = "IP"
           }
         }
       }
