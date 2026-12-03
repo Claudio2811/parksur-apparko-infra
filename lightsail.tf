@@ -13,25 +13,44 @@
 # --------------------------------------------------------------------------
 # La llave SSH: la puerta de entrada a la instancia
 # --------------------------------------------------------------------------
+#
+# El 02-dic-2026 se cambio la llave: la del 21-nov-2026 no estaba en la
+# maquina que administra y sin ella no se podia entrar a desplegar el
+# codigo (la ruta del pago web no estaba en el servidor). Como la llave
+# queda grabada en la instancia cuando esta nace, cambiar la de una
+# instancia viva obligaria a reemplazarla: por eso la instancia nueva
+# nacio con su propio par y la vieja se borro con su instancia.
+#
+# El 03-dic-2026 paso otra vez, con la v2: la privada no estaba en el
+# equipo (se busco por todas partes) y la IP de la maquina que administra
+# habia rotado fuera del firewall, asi que no habia forma de entrar. Se
+# repite el mismo procedimiento: la instancia nace con su propio par de
+# llaves y la anterior se borra con su instancia.
 
-resource "aws_lightsail_key_pair" "despliegue" {
-  count = var.llave_ssh_publica != "" ? 1 : 0
+resource "aws_lightsail_key_pair" "despliegue_v3" {
+  count = var.llave_ssh_publica_v3 != "" ? 1 : 0
 
-  name       = "${local.nombre}-despliegue"
-  public_key = var.llave_ssh_publica
-  tags       = { Nombre = "${local.nombre}-despliegue" }
+  name       = "${local.nombre}-despliegue-v3"
+  public_key = var.llave_ssh_publica_v3
+  tags       = { Nombre = "${local.nombre}-despliegue-v3" }
 }
 
 # --------------------------------------------------------------------------
 # La instancia: la consola corre aqui, en Docker
 # --------------------------------------------------------------------------
+#
+# Es la que nace el 03-dic-2026 (la "v3"): reemplaza a la v2, que quedo sin
+# llave privada y con el puerto 22 cerrado para la IP del equipo. Mismo
+# tamano, misma zona (para que vea la base) y el mismo arranque. El nombre
+# en Lightsail conserva la "-v3" para que se vea de donde viene; en
+# Terraform el recurso se llama "consola", como siempre.
 
 resource "aws_lightsail_instance" "consola" {
-  name              = "${local.nombre}-consola"
+  name              = "${local.nombre}-consola-v3"
   availability_zone = var.zona_disponibilidad
   blueprint_id      = "ubuntu_24_04"
   bundle_id         = var.tamano_instancia
-  key_pair_name     = try(aws_lightsail_key_pair.despliegue[0].name, null)
+  key_pair_name     = try(aws_lightsail_key_pair.despliegue_v3[0].name, null)
   ip_address_type   = "ipv4"
 
   # Lo minimo para que la instancia salga lista: Docker instalado y el
@@ -68,7 +87,7 @@ resource "aws_lightsail_instance" "consola" {
     ignore_changes = [user_data]
   }
 
-  tags = { Nombre = "${local.nombre}-consola" }
+  tags = { Nombre = "${local.nombre}-consola-v3" }
 }
 
 # --------------------------------------------------------------------------

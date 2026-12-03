@@ -183,7 +183,7 @@
 #
 #   /root/.ssh/apparko_ed25519
 #
-# (es la misma llave publica que esta en var.llave_ssh_publica, en
+# (es la misma llave publica que esta en var.llave_ssh_publica_v3, en
 # lightsail.tf). Desde PowerShell el SSH de Windows no la encuentra, asi que
 # el despliegue se corre desde WSL:
 #

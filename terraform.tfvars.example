@@ -26,7 +26,7 @@ zona_disponibilidad  = "us-east-1a"
 
 # La llave publica SSH para entrar a la instancia. Dejala en blanco y entras
 # por la terminal de la consola de Lightsail.
-# llave_ssh_publica = "ssh-ed25519 AAAA... tu@equipo"
+# llave_ssh_publica_v3 = "ssh-ed25519 AAAA... tu@equipo"
 
 # Desde donde se puede entrar por SSH. Cambialo por la IP de tu equipo:
 #   https://www.cual-es-mi-ip.org  ->  200.30.40.50/32

@@ -71,8 +71,8 @@ variable "tamano_instancia" {
   default     = "small_3_0"
 }
 
-variable "llave_ssh_publica" {
-  description = "La llave publica SSH para entrar a la instancia (el contenido de id_ed25519.pub). En blanco: no se instala llave y se entra por la terminal de la consola de Lightsail."
+variable "llave_ssh_publica_v3" {
+  description = "La llave publica SSH con la que se entra a la instancia (el contenido de id_ed25519.pub). En blanco: no se instala llave y se entra por la terminal de la consola de Lightsail."
   type        = string
   default     = ""
   sensitive   = true
