@@ -10,6 +10,23 @@
 // ==========================================================================
 window.APPARKO_API_BASE = 'http://127.0.0.1:8000/api/v1';
 
+// ==========================================================================
+// DONDE VAN LOS ENLACES DE ESTA PAGINA
+//
+// Copia este archivo como config.js (al lado de app.js) y pon aqui las
+// direcciones de las partes de la demo que va a usar esta maqueta.
+//
+// En la demo publicada quedan estas:
+//
+//   window.APPARKO_ENLACES = {
+//     hub: '/demo/',
+//     apk: '/demo/verificador/apk/'
+//   };
+//
+// Si no se pone nada, queda la direccion de la demo publicada.
+// ==========================================================================
+window.APPARKO_ENLACES = {};
+
 // La clave de la API con la que entra la demo del verificador.
 //
 // Este archivo NO se guarda en el repositorio: lo escribe

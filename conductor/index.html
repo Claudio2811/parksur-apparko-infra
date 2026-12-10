@@ -14,8 +14,8 @@
   </div>
 
   <p class="fuera">
-    <a href="/demo/">&larr; Volver a la demo</a> &middot;
-    <a href="https://d2nz0zd8k4ega4.cloudfront.net/pagar">Pagar sin cuenta</a>
+    <a href="/demo/" id="enlace-hub">&larr; Volver a la demo</a> &middot;
+    <a href="https://d2nz0zd8k4ega4.cloudfront.net/pagar" id="enlace-pagar">Pagar sin cuenta</a>
   </p>
 
   <noscript>
@@ -26,6 +26,23 @@
        publicar (aws/scripts/publicar-conductor.sh) y no se guarda en el
        repositorio: si no está, la clave se escribe a mano en el ingreso. -->
   <script src="config.js"></script>
+  <!-- Los enlaces de esta pagina: se pueden cambiar en el config.js (al lado
+       de este archivo). Lo que no se pone, queda con la direccion de la demo
+       publicada. -->
+  <script>
+    (function () {
+      var E = window.APPARKO_ENLACES || {};
+      var destinos = {
+        'enlace-hub': E.hub || '/demo/',
+        'enlace-pagar': E.pagar || 'https://d2nz0zd8k4ega4.cloudfront.net/pagar',
+        'enlace-apk': E.apk || '/demo/verificador/apk/'
+      };
+      Object.keys(destinos).forEach(function (id) {
+        var a = document.getElementById(id);
+        if (a) a.setAttribute('href', destinos[id]);
+      });
+    })();
+  </script>
   <script src="app.js"></script>
 </body>
 </html>

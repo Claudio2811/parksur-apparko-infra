@@ -116,17 +116,17 @@
 
   <main>
     <article class="card">
-      <a class="enlace" href="/demo/conductor-maqueta/">
+      <a class="enlace" href="/demo/conductor-maqueta/" id="enlace-conductor">
         <div class="icono">&#128663;</div>
         <h2>Conductor</h2>
         <p>Crea la cuenta por pasos, guarda tus patentes, recarga con los montos de la plataforma y recibe el comprobante por correo.</p>
-        <span class="credencial">Entra con <code>C-001</code>: la clave de la demo ya viene puesta</span>
+        <span class="credencial">Entra con <code>tomas.perez@email.cl</code>: la clave de la demo ya viene puesta</span>
       </a>
-      <a class="otro" href="/demo/conductor/">Ver la app con mapa y estad&iacute;a &rarr;</a>
+      <a class="otro" href="/demo/conductor/" id="enlace-app">Ver la app con mapa y estad&iacute;a &rarr;</a>
     </article>
 
     <article class="card">
-      <a class="enlace" href="https://d2nz0zd8k4ega4.cloudfront.net/pagar">
+      <a class="enlace" href="https://d2nz0zd8k4ega4.cloudfront.net/pagar" id="enlace-pago">
         <div class="icono">&#128179;</div>
         <h2>Pagar desde la web</h2>
         <p>Sin instalar la app y sin crear cuenta: escribe la patente, elige la zona de la lista por comuna, el tiempo y el medio de pago. Queda el comprobante con folio para imprimir.</p>
@@ -134,7 +134,7 @@
     </article>
 
     <article class="card">
-      <a class="enlace" href="https://d2nz0zd8k4ega4.cloudfront.net/comercio/entrar">
+      <a class="enlace" href="https://d2nz0zd8k4ega4.cloudfront.net/comercio/entrar" id="enlace-comercio">
         <div class="icono">&#127978;</div>
         <h2>Comercio</h2>
         <p>La terminal del comercio: busca al conductor por patente o RUT, cobra o recarga saldo con comprobante al correo y mira los movimientos del d&iacute;a.</p>
@@ -143,17 +143,17 @@
     </article>
 
     <article class="card">
-      <a class="enlace" href="/demo/verificador/">
+      <a class="enlace" href="/demo/verificador/" id="enlace-verificador">
         <div class="icono">&#128269;</div>
         <h2>Verificador y fiscalizador</h2>
         <p>La misma app con dos cuentas: el <b>verificador</b> solo lee la patente y deja el estado registrado; el <b>fiscalizador</b> revisa lo le&iacute;do y levanta la infracci&oacute;n georreferenciada. Al verificar se ve la zona y la direcci&oacute;n del veh&iacute;culo.</p>
         <span class="credencial">Verificador: <code>v.paz</code> &middot; Fiscalizador: <code>c.rojas</code> &mdash; la clave ya viene puesta</span>
       </a>
-      <a class="otro" href="/demo/verificador/apk/">Descargar el APK para Android &rarr;</a>
+      <a class="otro" href="/demo/verificador/apk/" id="enlace-apk">Descargar el APK para Android &rarr;</a>
     </article>
 
     <article class="card">
-      <a class="enlace" href="https://d2nz0zd8k4ega4.cloudfront.net/consola">
+      <a class="enlace" href="https://d2nz0zd8k4ega4.cloudfront.net/consola" id="enlace-consola">
         <div class="icono">&#127961;</div>
         <h2>Consola</h2>
         <p>La que administra la ciudad: zonas con su direcci&oacute;n, fiscalizadores con su rol, el uso de cada fiscalizador, los montos de recarga y las infracciones con sus coordenadas.</p>
@@ -167,5 +167,32 @@
     lo que pagas en <strong>Pagar</strong> se ve en <strong>Verificador</strong>, en <strong>Comercio</strong> y en la <strong>Consola</strong> porque todos leen del mismo lado.
     En iPhone: bot&oacute;n <em>Compartir</em> &rarr; <em>A&ntilde;adir a pantalla de inicio</em>.
   </p>
+
+  <!-- Los enlaces de esta pagina: se pueden cambiar en el config.js (al lado
+       de este archivo). Lo que no se pone, queda con la direccion de la demo
+       publicada. -->
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var E = window.APPARKO_ENLACES || {};
+      var destinos = {
+        'enlace-conductor': E.conductor || '/demo/conductor-maqueta/',
+        'enlace-pago': E.pagar || 'https://d2nz0zd8k4ega4.cloudfront.net/pagar',
+        'enlace-comercio': E.comercio || 'https://d2nz0zd8k4ega4.cloudfront.net/comercio/entrar',
+        'enlace-verificador': E.verificador || '/demo/verificador/',
+        'enlace-apk': E.apk || '/demo/verificador/apk/',
+        'enlace-consola': E.consola || 'https://d2nz0zd8k4ega4.cloudfront.net/consola',
+        // La app compilada (Flutter) no viene en el paquete: con la URL en
+        // blanco, el enlace se esconde.
+        'enlace-app': E.app === undefined ? '/demo/conductor/' : E.app
+      };
+      Object.keys(destinos).forEach(function (id) {
+        var a = document.getElementById(id);
+        if (!a) return;
+        if (destinos[id] === '') { a.style.display = 'none'; return; }
+        a.setAttribute('href', destinos[id]);
+      });
+    })();
+  </script>
 </body>
 </html>

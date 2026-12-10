@@ -33,7 +33,12 @@
     ? window.APPARKO_CLAVES.filter(function (c) { return !!c; })
     : [];
   var ALMACEN = 'parksur_conductor_demo';
-  var CUENTA_DEMO = 'C-001';
+  // El conductor entra con su correo y su clave propia: el id (C-001) ya no
+  // abre la puerta, porque la clave compartida de la API es de todos y con
+  // ella se entraba a cualquier cuenta. La clave de la API (CLAVES) es la de
+  // las apps de fiscalizacion, no la del conductor.
+  var CUENTA_DEMO = 'tomas.perez@email.cl';
+  var CLAVE_DEMO = 'apparko';
   var MEDIOS = ['Mercado Pago', 'Fintoc'];
 
   function estadoInicial() {
@@ -621,7 +626,7 @@
     escribir(g);
 
     E = estadoInicial();
-    E.claveEscrita = CLAVES.length ? CLAVES[0] : '';
+    E.claveEscrita = CLAVE_DEMO;
     render();
   }
 
@@ -707,7 +712,7 @@
 
   function iniciar() {
     var g = guardado();
-    E.claveEscrita = CLAVES.length ? CLAVES[0] : '';
+    E.claveEscrita = CLAVE_DEMO;
 
     if (g.token) {
       E.sesion = { token: g.token, sujetoId: g.sujeto_id || '' };
