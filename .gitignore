@@ -1,0 +1,10 @@
+# El config.js lleva las claves de la API: lo arma el script de publicacion
+# en una carpeta temporal y nunca se versiona. Lo que se versiona es
+# config.ejemplo.js, que es la plantilla.
+config.js
+
+# Ruidos del sistema y de las herramientas
+.DS_Store
+Thumbs.db
+*.log
+tf_plan_*.out

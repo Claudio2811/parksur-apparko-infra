@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0E2A63">
+  <meta name="description" content="ParksurPlus Conductor: la app del conductor en el navegador. Crea tu cuenta por pasos, guarda tus patentes, recarga con los montos de la plataforma y recibe el comprobante por correo.">
+  <title>ParksurPlus Conductor · Demo</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="telefono">
+    <div id="pantalla" class="pantalla"></div>
+  </div>
+
+  <p class="fuera">
+    <a href="/demo/">&larr; Volver a la demo</a> &middot;
+    <a href="https://d2nz0zd8k4ega4.cloudfront.net/pagar">Pagar sin cuenta</a>
+  </p>
+
+  <noscript>
+    <p class="fuera">Esta maqueta necesita JavaScript para hablar con la API.</p>
+  </noscript>
+
+  <!-- La clave de la API con la que entra la demo. Este archivo se genera al
+       publicar (aws/scripts/publicar-conductor.sh) y no se guarda en el
+       repositorio: si no está, la clave se escribe a mano en el ingreso. -->
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1A4FBE">
+  <meta name="description" content="Demo de ParksurPlus conectada a la base de datos: recorre las apps y la consola sin instalar nada.">
+  <title>ParksurPlus - Demo conectada</title>
+  <style>
+    :root {
+      --azul: #1A4FBE;
+      --naranja: #F58220;
+      --fondo: #F4F6F9;
+      --texto: #1C2430;
+      --suave: #556072;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      width: 100%;
+      background: var(--azul);
+      color: #fff;
+      padding: 28px 16px 24px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 28px; letter-spacing: 0.5px; }
+    header p { margin: 8px 0 0; opacity: 0.85; font-size: 15px; }
+    main {
+      width: min(680px, 100%);
+      padding: 24px 16px 40px;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid #E3E8EF;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(26, 79, 190, 0.08);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card:hover, .card:focus-within {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(26, 79, 190, 0.16);
+    }
+    a.enlace {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+    a.enlace:focus-visible, a.otro:focus-visible { outline: 2px solid var(--azul); outline-offset: 3px; border-radius: 8px; }
+    .icono {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--azul);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 19px; }
+    .card p { margin: 0; font-size: 14px; color: var(--suave); line-height: 1.45; }
+    .card .credencial {
+      display: block;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--suave);
+    }
+    a.otro {
+      display: inline-block;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #EEF1F6;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--azul);
+      text-decoration: none;
+    }
+    a.otro:hover { text-decoration: underline; }
+    .nota {
+      width: min(680px, 100%);
+      padding: 0 16px 40px;
+      font-size: 13px;
+      color: var(--suave);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .nota code, .card code {
+      background: #E9EEF6;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ParksurPlus</h1>
+    <p>Demo navegable &mdash; conectada a la base de datos, sin instalar nada</p>
+  </header>
+
+  <main>
+    <article class="card">
+      <a class="enlace" href="/demo/conductor-maqueta/">
+        <div class="icono">&#128663;</div>
+        <h2>Conductor</h2>
+        <p>Crea la cuenta por pasos, guarda tus patentes, recarga con los montos de la plataforma y recibe el comprobante por correo.</p>
+        <span class="credencial">Entra con <code>C-001</code>: la clave de la demo ya viene puesta</span>
+      </a>
+      <a class="otro" href="/demo/conductor/">Ver la app con mapa y estad&iacute;a &rarr;</a>
+    </article>
+
+    <article class="card">
+      <a class="enlace" href="https://d2nz0zd8k4ega4.cloudfront.net/pagar">
+        <div class="icono">&#128179;</div>
+        <h2>Pagar desde la web</h2>
+        <p>Sin instalar la app y sin crear cuenta: escribe la patente, elige la zona de la lista por comuna, el tiempo y el medio de pago. Queda el comprobante con folio para imprimir.</p>
+      </a>
+    </article>
+
+    <article class="card">
+      <a class="enlace" href="https://d2nz0zd8k4ega4.cloudfront.net/comercio/entrar">
+        <div class="icono">&#127978;</div>
+        <h2>Comercio</h2>
+        <p>La terminal del comercio: busca al conductor por patente o RUT, cobra o recarga saldo con comprobante al correo y mira los movimientos del d&iacute;a.</p>
+        <span class="credencial">Entra con <code>CO-VIT-12</code> y la clave <code>demo1234</code></span>
+      </a>
+    </article>
+
+    <article class="card">
+      <a class="enlace" href="/demo/verificador/">
+        <div class="icono">&#128269;</div>
+        <h2>Verificador y fiscalizador</h2>
+        <p>La misma app con dos cuentas: el <b>verificador</b> solo lee la patente y deja el estado registrado; el <b>fiscalizador</b> revisa lo le&iacute;do y levanta la infracci&oacute;n georreferenciada. Al verificar se ve la zona y la direcci&oacute;n del veh&iacute;culo.</p>
+        <span class="credencial">Verificador: <code>v.paz</code> &middot; Fiscalizador: <code>c.rojas</code> &mdash; la clave ya viene puesta</span>
+      </a>
+      <a class="otro" href="/demo/verificador/apk/">Descargar el APK para Android &rarr;</a>
+    </article>
+
+    <article class="card">
+      <a class="enlace" href="https://d2nz0zd8k4ega4.cloudfront.net/consola">
+        <div class="icono">&#127961;</div>
+        <h2>Consola</h2>
+        <p>La que administra la ciudad: zonas con su direcci&oacute;n, fiscalizadores con su rol, el uso de cada fiscalizador, los montos de recarga y las infracciones con sus coordenadas.</p>
+        <span class="credencial">Entra con <code>mjara</code> y la clave <code>apparko</code></span>
+      </a>
+    </article>
+  </main>
+
+  <p class="nota">
+    Las cinco puertas hablan con la API de verdad y leen y escriben en la misma base de datos:
+    lo que pagas en <strong>Pagar</strong> se ve en <strong>Verificador</strong>, en <strong>Comercio</strong> y en la <strong>Consola</strong> porque todos leen del mismo lado.
+    En iPhone: bot&oacute;n <em>Compartir</em> &rarr; <em>A&ntilde;adir a pantalla de inicio</em>.
+  </p>
+</body>
+</html>

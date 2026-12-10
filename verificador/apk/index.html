@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0E2A63">
+  <meta name="description" content="ParkSur+ Verificador para Android: descargá el APK de prueba, que apunta a la API de la demo.">
+  <title>ParkSur+ Verificador para Android · Demo</title>
+  <style>
+    :root {
+      --azul: #1A4FBE;
+      --profundo: #0E2A63;
+      --fondo: #F4F6FA;
+      --texto: #16202F;
+      --suave: #5A6675;
+      --linea: #DDE3EC;
+      --verde: #0F7B4F;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.5;
+    }
+    header { background: var(--profundo); color: #fff; padding: 26px 16px 22px; text-align: center; }
+    header .marca { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+    header .marca .cuadro {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--azul);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px;
+    }
+    header p { margin: 8px 0 0; color: #BFD0F0; font-size: 14px; }
+    main { width: min(720px, 100%); margin: 0 auto; padding: 24px 16px 48px; }
+    .tarjeta {
+      background: #fff; border: 1px solid var(--linea); border-radius: 14px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    }
+    h2 { margin: 0 0 8px; font-size: 17px; }
+    h3 { margin: 0 0 6px; font-size: 15px; }
+    p { margin: 0 0 10px; font-size: 14px; color: var(--suave); }
+    ol { margin: 0; padding-left: 20px; font-size: 14px; color: var(--suave); }
+    ol li { margin-bottom: 8px; }
+    ol li b { color: var(--texto); }
+    code { background: #E9EEF6; border-radius: 6px; padding: 1px 6px; font-size: 12.5px; color: var(--texto); }
+    .descarga {
+      display: inline-block; margin-top: 4px; padding: 12px 18px;
+      background: var(--azul); color: #fff; border-radius: 12px;
+      text-decoration: none; font-weight: 700; font-size: 15px;
+    }
+    .descarga:hover, .descarga:focus-visible { background: var(--profundo); outline: none; }
+    .roles { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
+    @media (min-width: 560px) { .roles { grid-template-columns: 1fr 1fr; } }
+    .rol { border: 1px solid var(--linea); border-radius: 12px; padding: 14px; background: #FBFCFE; }
+    .rol .etiqueta {
+      display: inline-block; background: var(--profundo); color: #fff; border-radius: 8px;
+      padding: 2px 9px; font-size: 12px; font-weight: 700; margin-bottom: 8px;
+    }
+    .rol p { margin: 0 0 6px; }
+    .rol .cuenta { font-size: 13px; color: var(--suave); }
+    .rol .cuenta b { color: var(--texto); }
+    .aviso { background: #FDF1DF; border: 1px solid #F0D9B5; color: #8A3B00; border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-bottom: 16px; }
+    .aviso a { color: #8A3B00; font-weight: 700; }
+    .nota { font-size: 13px; color: var(--suave); border-left: 3px solid var(--linea); padding-left: 10px; margin: 12px 0 0; }
+    .volver { font-size: 13px; }
+    .volver a { color: var(--azul); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="marca"><span class="cuadro">P+</span> ParkSur+ Verificador</div>
+    <p>La app de fiscalización en calle, en Android</p>
+  </header>
+
+  <main>
+    <div class="aviso">
+      Esta es la app nativa. Si quer&eacute;s recorrer el verificador sin instalar nada,
+      <a href="/demo/verificador/">abr&iacute; la maqueta web</a>: tiene las mismas pantallas y habla con la misma API.
+    </div>
+
+    <div class="tarjeta">
+      <h2>1. Descarg&aacute; el APK</h2>
+      <p>Requiere Android 8 o superior. Es la versi&oacute;n de prueba: apunta a la API de la demo.</p>
+      <a class="descarga" href="/demo/verificador/parksur-verificador-demo.apk" download>Descargar ParkSur+ Verificador</a>
+      <p class="nota">La clave de la demo va incrustada en el APK. Si la clave de la API se rota, hay que recompilarlo y volver a publicarlo.</p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>2. Instal&aacute; y entr&aacute;</h2>
+      <p>Si el tel&eacute;fono pregunta, permit&iacute; &laquo;instalar apps de esta fuente&raquo;. En el ingreso eleg&iacute;s el rol: la cuenta y la clave de la demo ya vienen cargadas, solo hay que apretar <b>Ingresar</b>.</p>
+      <div class="roles">
+        <div class="rol">
+          <span class="etiqueta">Verificador</span>
+          <h3>Solo lee</h3>
+          <p>Consulta la patente, deja el estado registrado y ve sus propias lecturas. No puede infraccionar.</p>
+          <p class="cuenta">Cuenta <b><code>v.paz</code></b> · Valentina Paz</p>
+        </div>
+        <div class="rol">
+          <span class="etiqueta">Fiscalizador</span>
+          <h3>Revisa y sanciona</h3>
+          <p>Consulta, revisa las lecturas de los verificadores de su municipalidad y levanta infracciones.</p>
+          <p class="cuenta">Cuenta <b><code>c.rojas</code></b> · Salamanca</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>3. Prob&aacute; el verificador</h2>
+      <ol>
+        <li><b>Inicio de jornada.</b> Ya no se registra el equipo: la pantalla muestra con qu&eacute; rol entrate y en qu&eacute; zonas pod&eacute;s trabajar. Apret&aacute; <b>Comenzar jornada</b>.</li>
+        <li><b>Consultar.</b> Escrib&iacute; una patente, eleg&iacute; la zona y apret&aacute; <b>Consultar</b>: la que est&aacute; pagando sale <b>PAGANDO</b>; la que no, <b>NO PAGANDO</b>.</li>
+        <li><b>La verificaci&oacute;n queda registrada sola</b> al consultar: no hay ning&uacute;n bot&oacute;n que apretar en la calle.</li>
+        <li><b>D&oacute;nde est&aacute; el veh&iacute;culo.</b> La tarjeta del resultado muestra la zona, la direcci&oacute;n, la comuna y las coordenadas.</li>
+        <li>En <b>Lecturas</b> ves las tuyas; en <b>Historial</b>, los eventos de la patente consultada.</li>
+      </ol>
+    </div>
+
+    <div class="tarjeta">
+      <h2>4. Prob&aacute; el fiscalizador</h2>
+      <ol>
+        <li><b>Revisar.</b> La bandeja muestra las lecturas de los verificadores de su municipalidad, con filtro por zona y por revisadas.</li>
+        <li><b>Marcar como revisada</b> deja el rastro de qui&eacute;n la revis&oacute;; <b>Levantar infracci&oacute;n</b> abre la nota con el motivo que manda el servidor y la lectura queda enlazada.</li>
+        <li><b>Foto y posici&oacute;n.</b> La nota se georreferencia con el GPS del tel&eacute;fono; si no hay se&ntilde;al, el servidor guarda las coordenadas de la zona.</li>
+        <li>En <b>Infracciones</b> ves las notas que levantaste, con su n&uacute;mero y su estado.</li>
+      </ol>
+    </div>
+
+    <p class="volver"><a href="/demo/verificador/">&larr; Ir a la maqueta web</a> &middot; <a href="/demo/">Volver a la demo</a></p>
+  </main>
+</body>
+</html>
