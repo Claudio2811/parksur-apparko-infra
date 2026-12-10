@@ -19,7 +19,18 @@
 (function () {
   'use strict';
 
-  var API = 'https://d2nz0zd8k4ega4.cloudfront.net/api/v1';
+  // ========================================================================
+  // DONDE VA LA URL DE LA API
+  //
+  // La maqueta habla con la API de Apparko. Sin tocar nada, usa la API de la
+  // demo que esta escrita mas abajo. Para apuntarla a otra API (la de una
+  // instalacion propia, por ejemplo), pon la URL en el config.js que va al
+  // lado de este archivo:
+  //
+  //   window.APPARKO_API_BASE = 'http://127.0.0.1:8000/api/v1';
+  //
+  // ========================================================================
+  var API = window.APPARKO_API_BASE || 'https://d2nz0zd8k4ega4.cloudfront.net/api/v1';
   var CLAVES = Array.isArray(window.APPARKO_CLAVES)
     ? window.APPARKO_CLAVES.filter(function (c) { return !!c; })
     : [];
