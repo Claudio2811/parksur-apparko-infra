@@ -1,0 +1,5 @@
+# Las maquetas se sirven tal cual estan: sin conversion de fin de linea.
+#
+# Sin esto, git archive (que usa el script de publicacion) convierte los LF
+# a CRLF y lo que se sube a S3 no es byte a byte lo que esta en la rama.
+* -text
