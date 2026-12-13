@@ -470,6 +470,24 @@ resource "aws_wafv2_web_acl" "apparko" {
     allow {}
   }
 
+  # El cuerpo del 403 con el que el WAF corta el ingreso de la API.
+  #
+  # El sobre es el mismo que devuelve la API (`ok: false` y un `error` con
+  # codigo y mensaje), para que las apps lo entiendan y muestren su mensaje en
+  # vez de un error generico. El codigo es DEMASIADOS_INTENTOS, que las apps
+  # ya conocen.
+  custom_response_body {
+    key          = "ingreso-bloqueado"
+    content_type = "APPLICATION_JSON"
+    content = jsonencode({
+      ok = false
+      error = {
+        codigo  = "DEMASIADOS_INTENTOS"
+        mensaje = "Demasiados intentos de ingreso desde esta red. Espera cinco minutos y vuelve a intentar."
+      }
+    })
+  }
+
   # Las reglas administradas de AWS: las amenazas de siempre.
   rule {
     name     = "amenazas-comunes"
@@ -483,6 +501,18 @@ resource "aws_wafv2_web_acl" "apparko" {
       managed_rule_group_statement {
         vendor_name = "AWS"
         name        = "AWSManagedRulesCommonRuleSet"
+
+        # La foto de evidencia de una infraccion viaja en la misma llamada
+        # que la nota: son unos 13 KB de cuerpo. Esta regla de AWS corta
+        # todo lo que pese mas de 8 KB con un 403 sin cabeceras CORS, y la
+        # app lo recibe como "sin comunicacion". Se la pasa a contar: el
+        # resto de las reglas del grupo sigue bloqueando igual.
+        rule_action_override {
+          name = "SizeRestrictions_BODY"
+          action_to_use {
+            count {}
+          }
+        }
       }
     }
 
@@ -655,33 +685,80 @@ resource "aws_wafv2_web_acl" "apparko" {
   # el login es lo que mas dano hace, asi que esa ruta lleva un techo mucho
   # mas bajo. Las apps vienen de redes moviles, asi que no se puede poner una
   # lista de IP permitidas: el corte es por peticiones, no por direccion.
+  #
+  # El conteo cuenta SOLO los POST. El navegador manda un OPTIONS (preflight)
+  # antes de cada POST entre origenes distintos: si el OPTIONS contara, cada
+  # intento de ingreso gastaria dos del techo y la demo se quedaria sin
+  # ingreso con la mitad de intentos. El OPTIONS pasa siempre y lo contesta la
+  # API con su CORS.
   rule {
     name     = "ingreso-de-la-api"
     priority = 6
 
+    # El 403 sale con CORS y con un mensaje claro: sin las cabeceras, el
+    # navegador lo reporta como error de CORS y la app solo dice "Algo salio
+    # mal. Intentalo de nuevo.".
     action {
-      block {}
+      block {
+        custom_response {
+          response_code            = 403
+          custom_response_body_key = "ingreso-bloqueado"
+
+          response_header {
+            name  = "Access-Control-Allow-Origin"
+            value = "*"
+          }
+
+          response_header {
+            name  = "Access-Control-Allow-Headers"
+            value = "Content-Type, Authorization, Accept, X-Requested-With, Idempotency-Key"
+          }
+
+          response_header {
+            name  = "Access-Control-Allow-Methods"
+            value = "POST, OPTIONS"
+          }
+        }
+      }
     }
 
     # El conteo no se puede combinar con un AND: el rate_based_statement
-    # solo existe a nivel de regla. Lo que lo acota a la ruta del ingreso
-    # es el scope_down_statement, que es el mismo and pero dentro del
-    # conteo: solo se cuentan las peticiones contra /api/v1/auth/.
+    # solo existe a nivel de regla. Lo que lo acota es el
+    # scope_down_statement, que es el mismo and pero dentro del conteo:
+    # solo se cuentan los POST contra /api/v1/auth/.
     statement {
       rate_based_statement {
         limit              = var.waf_ingreso_api_por_minuto
         aggregate_key_type = "IP"
 
         scope_down_statement {
-          byte_match_statement {
-            search_string = "/api/v1/auth/"
-            field_to_match {
-              uri_path {}
+          and_statement {
+            statement {
+              byte_match_statement {
+                search_string = "/api/v1/auth/"
+                field_to_match {
+                  uri_path {}
+                }
+                positional_constraint = "STARTS_WITH"
+                text_transformation {
+                  priority = 0
+                  type     = "LOWERCASE"
+                }
+              }
             }
-            positional_constraint = "STARTS_WITH"
-            text_transformation {
-              priority = 0
-              type     = "LOWERCASE"
+
+            statement {
+              byte_match_statement {
+                search_string = "POST"
+                field_to_match {
+                  method {}
+                }
+                positional_constraint = "EXACTLY"
+                text_transformation {
+                  priority = 0
+                  type     = "NONE"
+                }
+              }
             }
           }
         }
